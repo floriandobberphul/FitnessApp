@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BENLOG</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0d;--surface:#181818;--surface2:#222;--border:#2e2e2e;--accent:#e8ff3c;--text:#f0f0f0;--muted:#666;--green:#39d98a;--red:#ff4d4d;--orange:#ff7043;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:100;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:var(--accent);}
+.logo span{color:var(--text);}
+.topbar-date{font-size:12px;color:var(--muted);}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:200;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 12px;gap:3px;cursor:pointer;font-size:9px;color:var(--muted);transition:color .2s;user-select:none;}
+.tab.active{color:var(--accent);}
+.tab svg{width:20px;height:20px;}
+.screen{display:none;padding:20px 16px 100px;}
+.screen.active{display:block;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--accent);margin-bottom:10px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;transition:all .18s;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;}
+input,select{background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 14px;width:100%;outline:none;transition:border-color .2s;}
+input:focus,select:focus{border-color:var(--accent);}
+select option{background:var(--surface2);}
+label{font-size:11px;color:var(--muted);margin-bottom:4px;display:block;font-weight:500;letter-spacing:.5px;text-transform:uppercase;}
+.field{margin-bottom:12px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;}
+.section-label{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--muted);margin:16px 0 8px;}
+.back-btn{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;cursor:pointer;margin-bottom:18px;}
+.back-btn:hover{color:var(--accent);}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-state .icon{font-size:48px;margin-bottom:12px;}
+hr.div{border:none;border-top:1px solid var(--border);margin:14px 0;}
+.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px;cursor:pointer;transition:border-color .2s;position:relative;overflow:hidden;}
+.plan-card:hover{border-color:var(--accent);}
+.plan-accent{position:absolute;left:0;top:0;bottom:0;width:4px;}
+.plan-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;padding-left:10px;margin-bottom:4px;}
+.plan-meta{font-size:13px;color:var(--muted);padding-left:10px;}
+.plan-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-left:10px;}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:11px;border:1px solid var(--accent);color:var(--accent);background:#1a1e0c;}
+.del-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;}
+.del-btn:hover{border-color:var(--red);color:var(--red);}
+.ex-row{background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:10px;border-left:3px solid var(--accent);}
+.ex-name-label{font-weight:600;font-size:15px;margin-bottom:10px;}
+.ex-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.ex-field{display:flex;flex-direction:column;gap:4px;}
+.ex-field label{font-size:10px;}
+.ex-field input{padding:7px 6px;font-size:13px;text-align:center;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.verlauf-row{display:flex;justify-content:space-between;align-items:center;padding:12px 6px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:6px;transition:background .15s;}
+.verlauf-row:hover{background:var(--surface2);}
+.verlauf-row:last-child{border-bottom:none;}
+.hist-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .2s;}
+.hist-item:hover{border-color:var(--accent);}
+.streak-bar{display:flex;gap:4px;margin:10px 0 4px;}
+.streak-day{flex:1;height:34px;border-radius:6px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);flex-direction:column;gap:1px;}
+.streak-day.done{background:var(--accent);color:#000;font-weight:700;}
+.streak-day.today-empty{border:2px solid var(--accent);}
+.erf-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;}
+.erf-card.gold{border-color:#f59e0b;background:linear-gradient(135deg,#181818,#1a1400);}
+.erf-card.green{border-color:var(--green);background:linear-gradient(135deg,#181818,#001a0d);}
+.erf-card.accent{border-color:var(--accent);background:linear-gradient(135deg,#181818,#1a1e0c);}
+.erf-card.locked{opacity:.45;filter:grayscale(1);}
+.erf-badge{position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;letter-spacing:.5px;}
+.erf-icon{font-size:30px;margin-bottom:8px;}
+.erf-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:4px;}
+.erf-desc{font-size:13px;color:var(--muted);}
+.prog-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;}
+.prog-up{background:#39d98a22;color:var(--green);border:1px solid var(--green);}
+.pt-toggle{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:8px;}
+.pt-btn{flex:1;padding:8px;font-size:12px;font-weight:600;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;background:transparent;color:var(--muted);transition:all .2s;}
+.pt-btn.active{background:var(--accent);color:#000;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;display:none;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:20px 20px 0 0;padding:24px 20px 40px;width:100%;max-height:90vh;overflow-y:auto;border-top:1px solid var(--border);}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:20px;}
+.modal-actions{display:flex;gap:10px;margin-top:16px;}
+.modal-actions .btn{flex:1;justify-content:center;}
+.slide-overlay{position:fixed;inset:0;background:rgba(0,0,0,0);z-index:400;pointer-events:none;transition:background .3s;}
+.slide-overlay.open{background:rgba(0,0,0,.6);pointer-events:all;}
+.slide-panel{position:fixed;top:0;right:-100%;bottom:0;width:min(420px,100%);background:var(--surface);z-index:401;transition:right .35s cubic-bezier(.4,0,.2,1);overflow-y:auto;display:flex;flex-direction:column;}
+.slide-panel.open{right:0;}
+.slide-header{padding:20px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;position:sticky;top:0;background:var(--surface);z-index:10;}
+.slide-close{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;color:var(--text);cursor:pointer;font-size:16px;line-height:1;}
+.slide-body{padding:20px;flex:1;}
+.c-ex{background:var(--surface2);border-radius:10px;padding:12px 14px;margin-bottom:8px;border-left:3px solid var(--accent);}
+.c-ex-name{font-weight:600;font-size:14px;margin-bottom:6px;}
+.c-pills{display:flex;gap:6px;flex-wrap:wrap;}
+.pill{background:var(--bg);border-radius:6px;padding:3px 8px;font-size:12px;}
+.pill b{color:var(--accent);}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--accent);color:#000;font-weight:600;font-size:13px;padding:10px 20px;border-radius:99px;z-index:999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── FORTSCHRITT ── */
+.cols-toggle{display:flex;gap:6px;margin-bottom:16px;}
+.col-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s;font-family:'DM Sans',sans-serif;}
+.col-btn.active{background:var(--accent);color:#000;border-color:var(--accent);}
+.photo-grid{display:grid;gap:8px;grid-template-columns:repeat(2,1fr);}
+.photo-grid.cols-1{grid-template-columns:1fr;}
+.photo-grid.cols-2{grid-template-columns:repeat(2,1fr);}
+.photo-grid.cols-3{grid-template-columns:repeat(3,1fr);}
+.photo-grid.cols-4{grid-template-columns:repeat(4,1fr);}
+.photo-grid.cols-5{grid-template-columns:repeat(5,1fr);}
+.photo-card{border-radius:10px;overflow:hidden;position:relative;cursor:pointer;aspect-ratio:3/4;background:var(--surface2);}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block;}
+.photo-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.8));padding:8px 6px 6px;pointer-events:none;}
+.photo-date{font-size:10px;color:#fff;font-weight:600;}
+.photo-weight{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--accent);line-height:1;}
+.photo-del{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border:1px solid var(--red);color:var(--red);border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;}
+.photo-full-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.photo-full-overlay img{max-width:100%;max-height:70vh;border-radius:12px;object-fit:contain;}
+.photo-full-info{margin-top:16px;text-align:center;}
+.upload-area{border:2px dashed var(--border);border-radius:14px;padding:30px;text-align:center;margin-bottom:16px;cursor:pointer;transition:border-color .2s;}
+.upload-area:hover{border-color:var(--accent);}
+.weight-chart{background:var(--surface2);border-radius:12px;padding:16px;margin-bottom:14px;overflow-x:auto;}
+.chart-inner{display:flex;align-items:flex-end;gap:8px;min-height:80px;}
+.chart-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:32px;}
+.chart-bar{background:var(--accent);border-radius:4px 4px 0 0;width:100%;transition:height .3s;}
+.chart-label{font-size:9px;color:var(--muted);text-align:center;white-space:nowrap;}
+.chart-val{font-size:9px;color:var(--accent);font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">BEN<span>LOG</span></div>
+  <div class="topbar-date" id="topDate"></div>
+</div>
+
+<div class="screen active" id="screen-home"><div id="home-content"></div></div>
+<div class="screen" id="screen-plans">
+  <div class="section-header"><div class="section-title">Trainingspläne</div><button class="btn btn-primary btn-sm" id="newPlanBtn">+ Neu</button></div>
+  <div id="plans-list"></div>
+</div>
+<div class="screen" id="screen-fortschritt"><div id="fortschritt-content"></div></div>
+<div class="screen" id="screen-erfolge"><div id="erfolge-content"></div></div>
+<div class="screen" id="screen-stats"><div id="stats-content"></div></div>
+<div class="screen" id="screen-plan-detail"><div id="plan-detail-content"></div></div>
+<div class="screen" id="screen-workout"><div id="workout-content"></div></div>
+
+<nav class="tabbar">
+  <div class="tab active" id="tab-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Heute
+  </div>
+  <div class="tab" id="tab-plans">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Pläne
+  </div>
+  <div class="tab" id="tab-fortschritt">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    Fortschritt
+  </div>
+  <div class="tab" id="tab-erfolge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+    Erfolge
+  </div>
+  <div class="tab" id="tab-stats">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Stats
+  </div>
+</nav>
+
+<!-- PLAN MODAL -->
+<div class="modal-overlay" id="modalPlan">
+  <div class="modal">
+    <div class="modal-title" id="modalPlanTitle">Neuer Trainingsplan</div>
+    <div class="field"><label>Planname</label><input id="inp-name" placeholder="z.B. Push Day"></div>
+    <div class="field"><label>Beschreibung</label><input id="inp-desc" placeholder="z.B. Brust, Schultern, Trizeps"></div>
+    <hr class="div">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-weight:600;font-size:14px">Übungen</div>
+      <button class="btn btn-ghost btn-sm" id="addExBtn">+ Übung</button>
+    </div>
+    <div id="ex-fields"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelPlanBtn">Abbrechen</button>
+      <button class="btn btn-primary" id="savePlanBtn">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOTO ADD MODAL -->
+<div class="modal-overlay" id="modalFoto">
+  <div class="modal">
+    <div class="modal-title">Fortschritt eintragen</div>
+    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+      <div style="font-size:40px;margin-bottom:8px">📸</div>
+      <div style="font-weight:600;margin-bottom:4px">Foto aufnehmen oder auswählen</div>
+      <div style="font-size:12px;color:var(--muted)">Kamera oder Galerie</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" capture="user" style="display:none">
+    <div id="previewWrap" style="display:none;margin-bottom:14px">
+      <img id="previewImg" style="width:100%;border-radius:10px;max-height:300px;object-fit:cover;">
+    </div>
+    <div class="field"><label>Körpergewicht (kg)</label><input type="number" step="0.1" id="inp-weight-foto" placeholder="z.B. 82.5"></div>
+    <div class="field"><label>Notiz (optional)</label><input id="inp-note-foto" placeholder="z.B. Nach 4 Wochen"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelFotoBtn">Abbrechen</button>
+      <button class="btn btn-primary" id="saveFotoBtn">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN PHOTO -->
+<div id="photoFullscreen" style="display:none" class="photo-full-overlay" onclick="closeFullscreen()">
+  <button style="position:absolute;top:20px;right:20px;background:rgba(0,0,0,.6);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:16px;" onclick="closeFullscreen()">✕</button>
+  <img id="fullImg" src="" alt="">
+  <div class="photo-full-info">
+    <div id="fullDate" style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--accent)"></div>
+    <div id="fullWeight" style="font-size:14px;color:var(--muted);margin-top:4px"></div>
+    <div id="fullNote" style="font-size:13px;color:var(--muted);margin-top:4px"></div>
+  </div>
+</div>
+
+<div class="slide-overlay" id="slideOverlay"></div>
+<div class="slide-panel" id="slidePanel">
+  <div class="slide-header">
+    <button class="slide-close" id="slideClose">←</button>
+    <div>
+      <div id="slide-title" style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px"></div>
+      <div id="slide-sub" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+    </div>
+  </div>
+  <div class="slide-body" id="slide-body"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DB =====================
+let db;
+const DBNAME = 'BenLogDB3';
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DBNAME, 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      ['plans','workouts','meta','photos'].forEach(s => {
+        if (!d.objectStoreNames.contains(s))
+          d.createObjectStore(s, s==='meta' ? {keyPath:'key'} : {keyPath:'id',autoIncrement:true});
+      });
+    };
+    req.onsuccess = e => { db = e.target.result; res(); };
+    req.onerror = () => rej(req.error);
+  });
+}
+function dbGetAll(s) { return new Promise(r => { const q=db.transaction(s).objectStore(s).getAll(); q.onsuccess=()=>r(q.result); }); }
+function dbAdd(s,o) { return new Promise(r => { const q=db.transaction(s,'readwrite').objectStore(s).add(o); q.onsuccess=()=>r(q.result); }); }
+function dbPut(s,o) { return new Promise(r => { db.transaction(s,'readwrite').objectStore(s).put(o); r(); }); }
+function dbDelete(s,id) { return new Promise(r => { db.transaction(s,'readwrite').objectStore(s).delete(id); r(); }); }
+function dbGetMeta(k) { return new Promise(r => { const q=db.transaction('meta').objectStore('meta').get(k); q.onsuccess=()=>r(q.result?q.result.value:null); }); }
+function dbSetMeta(k,v) { return dbPut('meta',{key:k,value:v}); }
+
+const STARTERS=[
+  {key:'push',name:'Push Day',desc:'Brust · Schultern · Trizeps',color:'#e8ff3c',isStarter:true,createdAt:Date.now(),exercises:[
+    {name:'Bankdrücken',sets:4,reps:8,weight:60,progType:'weight',progStep:2.5},
+    {name:'Schulterdrücken',sets:3,reps:10,weight:30,progType:'weight',progStep:2.5},
+    {name:'Schrägbandrücken',sets:3,reps:10,weight:40,progType:'weight',progStep:2.5},
+    {name:'Trizeps Pushdown',sets:3,reps:12,weight:20,progType:'reps',progStep:1},
+    {name:'Seitliches Heben',sets:3,reps:15,weight:10,progType:'reps',progStep:1},
+  ]},
+  {key:'pull',name:'Pull Day',desc:'Rücken · Bizeps · Rear Delts',color:'#ff7043',isStarter:true,createdAt:Date.now(),exercises:[
+    {name:'Klimmzüge',sets:4,reps:8,weight:0,progType:'reps',progStep:1},
+    {name:'Langhantelrudern',sets:4,reps:8,weight:50,progType:'weight',progStep:2.5},
+    {name:'Latzug',sets:3,reps:10,weight:45,progType:'weight',progStep:2.5},
+    {name:'Bizeps Curls',sets:3,reps:12,weight:15,progType:'weight',progStep:1.25},
+    {name:'Face Pulls',sets:3,reps:15,weight:15,progType:'reps',progStep:1},
+  ]},
+  {key:'legs',name:'Leg Day',desc:'Quadrizeps · Hamstrings · Waden',color:'#39d98a',isStarter:true,createdAt:Date.now(),exercises:[
+    {name:'Kniebeugen',sets:4,reps:8,weight:80,progType:'weight',progStep:2.5},
+    {name:'Beinpresse',sets:4,reps:10,weight:100,progType:'weight',progStep:5},
+    {name:'Rumänisches Kreuzheben',sets:3,reps:10,weight:60,progType:'weight',progStep:2.5},
+    {name:'Beinstrecker',sets:3,reps:12,weight:40,progType:'reps',progStep:1},
+    {name:'Wadenheben',sets:4,reps:15,weight:50,progType:'weight',progStep:2.5},
+  ]}
+];
+
+// ===================== HELPERS =====================
+function planColor(p) {
+  if (!p) return '#888';
+  if (p.key==='push'||p.name==='Push Day') return '#e8ff3c';
+  if (p.key==='pull'||p.name==='Pull Day') return '#ff7043';
+  if (p.key==='legs'||p.name==='Leg Day') return '#39d98a';
+  return p.color||'#888';
+}
+function wColor(n) {
+  if (n==='Push Day') return '#e8ff3c';
+  if (n==='Pull Day') return '#ff7043';
+  if (n==='Leg Day') return '#39d98a';
+  return '#e8ff3c';
+}
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function calcStreak(workouts) {
+  if (!workouts.length) return 0;
+  const dates=[...new Set(workouts.map(w=>new Date(w.date).toDateString()))].sort((a,b)=>new Date(b)-new Date(a));
+  let streak=0; const check=new Date(); check.setHours(0,0,0,0); let cur=new Date(check);
+  for (const ds of dates) {
+    const d=new Date(ds); d.setHours(0,0,0,0);
+    const diff=Math.round((cur-d)/86400000);
+    if (diff===0||diff===1){streak++;cur=d;} else break;
+  }
+  return streak;
+}
+
+// ===================== TABS =====================
+function showTab(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const el=document.getElementById('tab-'+name);
+  if (el) el.classList.add('active');
+}
+document.getElementById('tab-home').addEventListener('click', async()=>{showTab('home');await renderHome();});
+document.getElementById('tab-plans').addEventListener('click', async()=>{showTab('plans');await renderPlans();});
+document.getElementById('tab-fortschritt').addEventListener('click', async()=>{showTab('fortschritt');await renderFortschritt();});
+document.getElementById('tab-erfolge').addEventListener('click', async()=>{showTab('erfolge');await renderErfolge();});
+document.getElementById('tab-stats').addEventListener('click', async()=>{showTab('stats');await renderStats();});
+
+// ===================== SLIDE =====================
+let slideOpen=false;
+function openSlide(workout) {
+  const color=wColor(workout.planName);
+  const vol=workout.exercises.reduce((s,e)=>s+parseFloat(e.weight||0)*parseFloat(e.reps||0),0);
+  document.getElementById('slide-title').textContent=workout.planName;
+  document.getElementById('slide-sub').textContent=new Date(workout.date).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+Math.round(vol)+' kg Vol.';
+  const totalSets=workout.exercises.reduce((s,e)=>s+parseInt(e.sets||0),0);
+  let html='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px;text-align:center">' +
+    '<div style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;color:'+color+'">'+workout.exercises.length+'</div><div style="font-size:10px;color:var(--muted);text-transform:uppercase">Übungen</div></div>' +
+    '<div style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;color:'+color+'">'+Math.round(vol)+'</div><div style="font-size:10px;color:var(--muted);text-transform:uppercase">kg Vol.</div></div>' +
+    '<div style="background:var(--surface2);border-radius:10px;padding:12px"><div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;color:'+color+'">'+totalSets+'</div><div style="font-size:10px;color:var(--muted);text-transform:uppercase">Sätze</div></div>' +
+  '</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:15px;letter-spacing:1px;color:var(--muted);margin-bottom:10px">ÜBUNGEN</div>';
+  workout.exercises.forEach(ex=>{
+    const prog=parseFloat(ex.progression||0);
+    const progLabel=ex.progType==='reps'?'+'+prog+' Wdh.':'+'+prog+' kg';
+    const exVol=parseFloat(ex.weight||0)*parseFloat(ex.reps||0)*parseFloat(ex.sets||1);
+    html+='<div class="c-ex" style="border-left-color:'+color+'"><div class="c-ex-name">'+ex.name+'</div><div class="c-pills">'+
+      '<div class="pill">'+ex.sets+' Sätze</div>'+
+      '<div class="pill"><b>'+ex.reps+'</b> Wdh.</div>'+
+      '<div class="pill"><b>'+(ex.weight||0)+'</b> kg</div>'+
+      (prog>0?'<div class="pill prog-up">↑ '+progLabel+'</div>':'')+
+      '<div class="pill" style="color:var(--muted)">'+Math.round(exVol)+' kg Vol.</div>'+
+    '</div>'+(ex.note?'<div style="font-size:11px;color:var(--muted);margin-top:6px">📝 '+ex.note+'</div>':'')+
+    '</div>';
+  });
+  document.getElementById('slide-body').innerHTML=html;
+  document.getElementById('slideOverlay').classList.add('open');
+  document.getElementById('slidePanel').classList.add('open');
+  document.body.style.overflow='hidden';
+  slideOpen=true;
+}
+function closeSlide(){
+  document.getElementById('slideOverlay').classList.remove('open');
+  document.getElementById('slidePanel').classList.remove('open');
+  document.body.style.overflow='';
+  slideOpen=false;
+}
+document.getElementById('slideClose').addEventListener('click',closeSlide);
+document.getElementById('slideOverlay').addEventListener('click',closeSlide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(slideOpen)closeSlide();}});
+
+// ===================== MODALS =====================
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModalEl(id){document.getElementById(id).classList.remove('open');}
+document.getElementById('cancelPlanBtn').addEventListener('click',()=>closeModalEl('modalPlan'));
+document.getElementById('modalPlan').addEventListener('click',e=>{if(e.target===document.getElementById('modalPlan'))closeModalEl('modalPlan');});
+document.getElementById('cancelFotoBtn').addEventListener('click',()=>{closeModalEl('modalFoto');resetFotoModal();});
+document.getElementById('modalFoto').addEventListener('click',e=>{if(e.target===document.getElementById('modalFoto')){closeModalEl('modalFoto');resetFotoModal();}});
+
+// ===================== FOTO MODAL =====================
+let currentPhotoData = null;
+function resetFotoModal(){
+  currentPhotoData=null;
+  document.getElementById('previewWrap').style.display='none';
+  document.getElementById('previewImg').src='';
+  document.getElementById('inp-weight-foto').value='';
+  document.getElementById('inp-note-foto').value='';
+  document.getElementById('fileInput').value='';
+}
+document.getElementById('fileInput').addEventListener('change', e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    currentPhotoData=ev.target.result;
+    document.getElementById('previewImg').src=currentPhotoData;
+    document.getElementById('previewWrap').style.display='block';
+  };
+  reader.readAsDataURL(file);
+});
+document.getElementById('saveFotoBtn').addEventListener('click', async()=>{
+  if(!currentPhotoData){showToast('Bitte zuerst ein Foto auswählen');return;}
+  const w=document.getElementById('inp-weight-foto').value;
+  const n=document.getElementById('inp-note-foto').value;
+  await dbAdd('photos',{
+    data:currentPhotoData,
+    date:new Date().toISOString(),
+    weight:parseFloat(w)||null,
+    note:n||''
+  });
+  closeModalEl('modalFoto');
+  resetFotoModal();
+  showToast('Fortschritt gespeichert 📸');
+  await renderFortschritt();
+});
+
+// ===================== FULLSCREEN =====================
+function openFullscreen(photo){
+  document.getElementById('fullImg').src=photo.data;
+  document.getElementById('fullDate').textContent=new Date(photo.date).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('fullWeight').textContent=photo.weight?photo.weight+' kg Körpergewicht':'';
+  document.getElementById('fullNote').textContent=photo.note||'';
+  document.getElementById('photoFullscreen').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+function closeFullscreen(){
+  document.getElementById('photoFullscreen').style.display='none';
+  document.body.style.overflow='';
+}
+
+// ===================== FORTSCHRITT =====================
+let currentCols=2;
+async function renderFortschritt(){
+  const photos=await dbGetAll('photos');
+  const el=document.getElementById('fortschritt-content');
+  let html='<div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:4px">Fortschritt</div>'+
+    '<div style="font-size:13px;color:var(--muted);margin-bottom:16px">Deine Körper-Transformation im Überblick</div>'+
+    '<div style="display:flex;gap:10px;margin-bottom:16px">'+
+      '<button class="btn btn-primary" style="flex:1;justify-content:center" onclick="openModal(\'modalFoto\')">📸 Foto + Gewicht eintragen</button>'+
+    '</div>';
+
+  // Gewichtsverlauf Chart
+  const withWeight=photos.filter(p=>p.weight).slice(-10);
+  if(withWeight.length>1){
+    const weights=withWeight.map(p=>p.weight);
+    const minW=Math.min(...weights)-2;
+    const maxW=Math.max(...weights)+2;
+    const range=maxW-minW||1;
+    const first=weights[0],last=weights[weights.length-1];
+    const diff=Math.round((last-first)*10)/10;
+    html+='<div class="card">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'+
+        '<div class="card-title" style="margin-bottom:0">⚖️ Gewichtsverlauf</div>'+
+        '<div style="font-size:13px;font-weight:600;color:'+(diff<=0?'var(--green)':'var(--red)')+'">'+
+          (diff<=0?'▼':'▲')+Math.abs(diff)+' kg'+
+        '</div>'+
+      '</div>'+
+      '<div class="chart-inner">';
+    withWeight.forEach(p=>{
+      const barH=Math.max(8,Math.round(((p.weight-minW)/range)*70));
+      const d=new Date(p.date);
+      const label=(d.getDate())+'.'+(d.getMonth()+1)+'.';
+      html+='<div class="chart-bar-wrap">'+
+        '<div class="chart-val">'+p.weight+'</div>'+
+        '<div class="chart-bar" style="height:'+barH+'px"></div>'+
+        '<div class="chart-label">'+label+'</div>'+
+      '</div>';
+    });
+    html+='</div></div>';
+  }
+
+  if(!photos.length){
+    html+='<div class="empty-state"><div class="icon">📷</div><p>Noch keine Fotos. Trag deinen ersten Fortschritt ein!</p></div>';
+    el.innerHTML=html; return;
+  }
+
+  // Spalten-Toggle
+  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+
+    '<div style="font-size:13px;color:var(--muted)">'+photos.length+' Einträge</div>'+
+    '<div class="cols-toggle" id="cols-toggle">'+
+      [1,2,3,4,5].map(n=>'<button class="col-btn'+(n===currentCols?' active':'')+'" onclick="setCols('+n+')">'+n+'</button>').join('')+
+    '</div>'+
+  '</div>';
+
+  // Grid
+  html+='<div class="photo-grid cols-'+currentCols+'" id="photoGrid">';
+  [...photos].reverse().forEach(p=>{
+    const dateStr=new Date(p.date).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});
+    html+='<div class="photo-card" onclick=\'openFullscreen('+JSON.stringify(p)+')\'>'+
+      '<img src="'+p.data+'" alt="Fortschritt '+dateStr+'" loading="lazy">'+
+      '<div class="photo-overlay">'+
+        '<div class="photo-date">'+dateStr+'</div>'+
+        (p.weight?'<div class="photo-weight">'+p.weight+' kg</div>':'')+
+      '</div>'+
+      '<button class="photo-del" onclick="event.stopPropagation();deletePhoto('+p.id+')">✕</button>'+
+    '</div>';
+  });
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function setCols(n){
+  currentCols=n;
+  document.querySelectorAll('.col-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  const grid=document.getElementById('photoGrid');
+  if(grid){
+    grid.className='photo-grid cols-'+n;
+  }
+}
+
+async function deletePhoto(id){
+  if(!confirm('Foto löschen?'))return;
+  await dbDelete('photos',id);
+  showToast('Foto gelöscht');
+  await renderFortschritt();
+}
+
+// ===================== PLAN MODAL =====================
+let editPlanId=null,exCount=0;
+document.getElementById('newPlanBtn').addEventListener('click',()=>openPlanModal(null));
+document.getElementById('addExBtn').addEventListener('click',()=>addExField(null));
+document.getElementById('savePlanBtn').addEventListener('click',savePlan);
+
+function openPlanModal(plan){
+  editPlanId=plan?plan.id:null;
+  document.getElementById('modalPlanTitle').textContent=plan?'Plan bearbeiten':'Neuer Trainingsplan';
+  document.getElementById('inp-name').value=plan?plan.name:'';
+  document.getElementById('inp-desc').value=plan?(plan.desc||''):'';
+  const ef=document.getElementById('ex-fields');ef.innerHTML='';exCount=0;
+  if(plan&&plan.exercises&&plan.exercises.length)plan.exercises.forEach(ex=>addExField(ex));
+  else addExField(null);
+  openModal('modalPlan');
+}
+function addExField(ex){
+  const id=exCount++;
+  const pt=ex?(ex.progType||'weight'):'weight';
+  const div=document.createElement('div');
+  div.id='exf-'+id;
+  div.style.cssText='background:var(--surface2);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--border)';
+  div.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:12px;font-weight:600;color:var(--muted)">ÜBUNG '+(id+1)+'</span><button onclick="document.getElementById(\'exf-'+id+'\').remove()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">✕</button></div>'+
+    '<div class="field"><label>Name</label><input class="en" placeholder="z.B. Bankdrücken" value="'+(ex?ex.name:'')+'"></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'+
+      '<div class="field"><label>Sätze</label><input class="es" type="number" placeholder="3" value="'+(ex?ex.sets:'')+'"></div>'+
+      '<div class="field"><label>Wdh.</label><input class="er" type="number" placeholder="10" value="'+(ex?ex.reps:'')+'"></div>'+
+      '<div class="field"><label>Gewicht kg</label><input class="ew" type="number" step="0.5" placeholder="0" value="'+(ex?(ex.weight||ex.defaultWeight||''):'')+'"></div>'+
+    '</div>'+
+    '<label>Progression</label>'+
+    '<div class="pt-toggle"><button class="pt-btn '+(pt==='weight'?'active':'')+'" onclick="setPT('+id+',\'weight\',this)">+ Gewicht (kg)</button><button class="pt-btn '+(pt==='reps'?'active':'')+'" onclick="setPT('+id+',\'reps\',this)">+ Wiederholungen</button></div>'+
+    '<input class="ept" type="hidden" value="'+pt+'">'+
+    '<input class="eps" type="number" step="0.25" placeholder="'+(pt==='weight'?'z.B. 2.5':'z.B. 1')+'" value="'+(ex?(ex.progStep||''):'')+'">';
+  document.getElementById('ex-fields').appendChild(div);
+}
+function setPT(id,type,btn){
+  const div=document.getElementById('exf-'+id);
+  div.querySelectorAll('.pt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  div.querySelector('.ept').value=type;
+  div.querySelector('.eps').placeholder=type==='weight'?'z.B. 2.5':'z.B. 1';
+}
+async function savePlan(){
+  const name=document.getElementById('inp-name').value.trim();
+  if(!name){showToast('Bitte Planname eingeben');return;}
+  const exercises=[];
+  document.querySelectorAll('[id^=exf-]').forEach(div=>{
+    const n=div.querySelector('.en').value.trim();
+    if(n)exercises.push({name:n,sets:parseInt(div.querySelector('.es').value)||3,reps:parseInt(div.querySelector('.er').value)||10,weight:parseFloat(div.querySelector('.ew').value)||0,progType:div.querySelector('.ept').value||'weight',progStep:parseFloat(div.querySelector('.eps').value)||2.5});
+  });
+  const plan={name,desc:document.getElementById('inp-desc').value,exercises,createdAt:Date.now()};
+  if(editPlanId){plan.id=editPlanId;await dbPut('plans',plan);}
+  else await dbAdd('plans',plan);
+  closeModalEl('modalPlan');showToast('Plan gespeichert ✓');
+  await renderPlans();await renderHome();
+}
+async function deletePlan(id){
+  if(!confirm('Plan wirklich löschen?'))return;
+  await dbDelete('plans',id);showToast('Plan gelöscht');
+  await renderPlans();await renderHome();
+}
+
+function planCardHTML(p,clickFn){
+  const color=planColor(p);
+  const fn=clickFn?clickFn+'('+p.id+')':'openPlanDetail('+p.id+')';
+  return '<div class="plan-card" onclick="'+fn+'">'+
+    '<div class="plan-accent" style="background:'+color+'"></div>'+
+    '<div class="plan-name">'+p.name+'</div>'+
+    '<div class="plan-meta">'+(p.desc||'')+'</div>'+
+    '<div class="plan-footer">'+
+      '<span class="tag" style="border-color:'+color+';color:'+color+';background:'+color+'18">'+(p.exercises?p.exercises.length:0)+' Übungen</span>'+
+      '<button class="del-btn" onclick="event.stopPropagation();deletePlan('+p.id+')">🗑 Löschen</button>'+
+    '</div></div>';
+}
+async function renderPlans(){
+  const plans=await dbGetAll('plans');
+  const el=document.getElementById('plans-list');
+  if(!plans.length){el.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>Noch keine Pläne.</p></div>';return;}
+  const s=plans.filter(p=>p.isStarter),c=plans.filter(p=>!p.isStarter);
+  let html='';
+  if(s.length){html+='<div class="section-label">Vorlagen</div>';html+=s.map(p=>planCardHTML(p)).join('');}
+  if(c.length){html+='<div class="section-label">Meine Pläne</div>';html+=c.map(p=>planCardHTML(p)).join('');}
+  el.innerHTML=html;
+}
+async function openPlanDetail(planId){
+  const plans=await dbGetAll('plans');const plan=plans.find(p=>p.id===planId);if(!plan)return;
+  const workouts=await dbGetAll('workouts');const lastW=workouts.filter(w=>w.planId===planId).slice(-1)[0];
+  const color=planColor(plan);
+  let html='<div class="back-btn" onclick="showTab(\'plans\');renderPlans()">← Zurück</div>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-family:\'Bebas Neue\',sans-serif;font-size:28px;letter-spacing:1px;color:'+color+'">'+plan.name+'</div><button class="btn btn-ghost btn-sm" onclick=\'openPlanModal('+JSON.stringify(plan)+')\'>✏️</button></div>'+
+    '<div style="color:var(--muted);font-size:13px;margin-bottom:20px">'+(plan.desc||'')+'</div>'+
+    '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:18px;color:'+color+';margin-bottom:12px">Übungen</div>';
+  plan.exercises.forEach((ex,i)=>{
+    const lastEx=lastW?(lastW.exercises[i]||{}):{};
+    const ptLabel=ex.progType==='reps'?'+'+ex.progStep+' Wdh.':'+'+ex.progStep+' kg';
+    html+='<div class="ex-row" style="border-left-color:'+color+'"><div class="ex-name-label">'+ex.name+'</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center">'+
+        '<div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:2px">Sätze</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:20px;color:'+color+'">'+ex.sets+'</div></div>'+
+        '<div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:2px">Wdh.</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:20px;color:'+color+'">'+ex.reps+'</div></div>'+
+        '<div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:2px">Gewicht</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:20px;color:'+color+'">'+(ex.weight||0)+' kg</div></div>'+
+        '<div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:2px">Prog.</div><div style="font-size:12px;color:'+color+';margin-top:4px;font-weight:600">'+ptLabel+'</div></div>'+
+      '</div>'+(lastEx.weight?'<div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center">Letztes Mal: '+lastEx.reps+' Wdh. · '+lastEx.weight+' kg</div>':'')+
+    '</div>';
+  });
+  html+='<div style="margin-top:20px"><button class="btn btn-primary" style="width:100%;justify-content:center" onclick="startWorkout('+planId+')">🏋️ Training starten</button></div>';
+  document.getElementById('plan-detail-content').innerHTML=html;
+  showTab('plan-detail');
+}
+async function startWorkout(planId){
+  const plans=await dbGetAll('plans');const plan=plans.find(p=>p.id===planId);if(!plan)return;
+  const workouts=await dbGetAll('workouts');const lastW=workouts.filter(w=>w.planId===planId).slice(-1)[0];
+  renderWorkout(plan,lastW);
+}
+function renderWorkout(plan,lastW){
+  const color=planColor(plan);
+  let html='<div class="back-btn" onclick="showTab(\'home\');renderHome()">← Abbrechen</div>'+
+    '<div style="font-family:\'Bebas Neue\',sans-serif;font-size:26px;letter-spacing:1px;color:'+color+';margin-bottom:4px">'+plan.name+'</div>'+
+    '<div style="color:var(--muted);font-size:13px;margin-bottom:20px">'+(plan.desc||'')+'</div><div id="wex">';
+  plan.exercises.forEach((ex,i)=>{
+    const lastEx=lastW?(lastW.exercises[i]||{}):{};
+    const ptLabel=ex.progType==='reps'?'Prog. (Wdh.)':'Prog. (kg)';
+    const badge=ex.progType==='reps'?'Wdh. ↑':'Kg ↑';
+    html+='<div class="ex-row" style="border-left-color:'+color+'">'+
+      '<div class="ex-name-label">'+ex.name+' <span style="font-size:11px;color:var(--muted);font-weight:400">'+ex.sets+'×'+ex.reps+'</span> <span style="font-size:10px;color:'+color+';background:'+color+'18;border:1px solid '+color+';border-radius:99px;padding:1px 6px;margin-left:4px">'+badge+'</span></div>'+
+      '<div class="ex-grid" style="margin-bottom:8px">'+
+        '<div class="ex-field"><label>Wdh.</label><input type="number" id="wr'+i+'" value="'+(lastEx.reps||ex.reps)+'"></div>'+
+        '<div class="ex-field"><label>Gewicht kg</label><input type="number" step="0.5" id="ww'+i+'" value="'+(lastEx.weight||ex.weight||'')+'" placeholder="0"></div>'+
+        '<div class="ex-field"><label>'+ptLabel+'</label><input type="number" step="0.25" id="wp'+i+'" value="'+(ex.progStep||'')+'" placeholder="'+(ex.progStep||2.5)+'"></div>'+
+        '<div class="ex-field"><label>Sätze</label><input type="number" id="ws'+i+'" value="'+(lastEx.sets||ex.sets)+'"></div>'+
+      '</div>'+
+      '<div class="ex-field"><label>Notiz</label><input id="wn'+i+'" placeholder="Optionale Notiz…" value="'+(lastEx.note||'')+'"></div>'+
+      (lastEx.weight?'<div style="font-size:11px;color:var(--muted);margin-top:6px">Letztes Mal: '+lastEx.reps+' Wdh. · '+lastEx.weight+' kg</div>':'')+
+    '</div>';
+  });
+  html+='</div><button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" onclick="saveWorkout('+plan.id+',\''+plan.name+'\','+plan.exercises.length+')">✓ Training speichern</button>';
+  document.getElementById('workout-content').innerHTML=html;
+  window._currentExercises=plan.exercises;
+  showTab('workout');
+}
+async function saveWorkout(planId,planName,count){
+  const exercises=window._currentExercises.map((ex,i)=>({name:ex.name,reps:document.getElementById('wr'+i)?.value||0,weight:document.getElementById('ww'+i)?.value||0,progression:document.getElementById('wp'+i)?.value||0,progType:ex.progType||'weight',sets:document.getElementById('ws'+i)?.value||0,note:document.getElementById('wn'+i)?.value||''}));
+  await dbAdd('workouts',{planId,planName,date:new Date().toISOString(),exercises});
+  showToast('Training gespeichert 💪');
+  await renderHome();await renderStats();showTab('home');
+}
+async function openPlanPicker(){
+  const plans=await dbGetAll('plans');
+  if(!plans.length){showToast('Erstelle zuerst einen Plan!');showTab('plans');await renderPlans();return;}
+  const s=plans.filter(p=>p.isStarter),c=plans.filter(p=>!p.isStarter);
+  let html='<div class="back-btn" onclick="showTab(\'home\');renderHome()">← Zurück</div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:18px">Plan wählen</div>';
+  if(s.length){html+='<div class="section-label">Vorlagen</div>';html+=s.map(p=>planCardHTML(p,'startWorkout')).join('');}
+  if(c.length){html+='<div class="section-label">Meine Pläne</div>';html+=c.map(p=>planCardHTML(p,'startWorkout')).join('');}
+  document.getElementById('workout-content').innerHTML=html;showTab('workout');
+}
+async function renderHome(){
+  const workouts=await dbGetAll('workouts');const today=new Date().toDateString();
+  const todayW=workouts.filter(w=>new Date(w.date).toDateString()===today);
+  const streak=calcStreak(workouts);const el=document.getElementById('home-content');
+  const days=['Mo','Di','Mi','Do','Fr','Sa','So'];const now=new Date();
+  let sHtml='<div class="streak-bar">';
+  for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const ds=d.toDateString();const done=workouts.some(w=>new Date(w.date).toDateString()===ds);const isToday=ds===today;sHtml+='<div class="streak-day '+(done?'done':(isToday?'today-empty':''))+'">'+days[(d.getDay()+6)%7]+'<span>'+d.getDate()+'</span></div>';}
+  sHtml+='</div>';
+  let html='<div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:14px">Heute</div>'+
+    '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-weight:600;font-size:13px">🔥 Streak: '+streak+' Tag'+(streak!==1?'e':'')+'</div><div style="font-size:12px;color:var(--muted)">'+workouts.length+' Trainings gesamt</div></div>'+sHtml+'</div>'+
+    '<div class="card"><div class="card-title">Training starten</div><p style="font-size:13px;color:var(--muted);margin-bottom:14px">Plan auswählen und direkt loslegen.</p><button class="btn btn-primary" onclick="openPlanPicker()">🏋️ Training beginnen</button></div>';
+  if(todayW.length){
+    html+='<div style="font-family:\'Bebas Neue\',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:10px;color:var(--accent)">Heutiges Training</div>';
+    todayW.forEach(w=>{html+='<div class="hist-item" onclick=\'openSlide('+JSON.stringify(w)+')\'>'+
+      '<div style="font-weight:700;font-size:16px;margin-bottom:8px">'+w.planName+' <span style="font-size:11px;color:var(--muted);font-weight:400">→ Details</span></div>'+
+      w.exercises.map(ex=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:500">'+ex.name+'</span><span style="font-size:12px;color:var(--muted)">'+(ex.sets||'—')+'×'+ex.reps+' · <span style="color:var(--accent);font-weight:600">'+(ex.weight||0)+' kg</span></span></div>').join('')+
+    '</div>';});
+  }
+  const recent=workouts.filter(w=>new Date(w.date).toDateString()!==today).slice(-3).reverse();
+  if(recent.length){html+='<div style="font-family:\'Bebas Neue\',sans-serif;font-size:18px;letter-spacing:1px;margin:16px 0 10px;color:var(--muted)">Letzte Trainings</div>';recent.forEach(w=>{html+='<div class="hist-item" onclick=\'openSlide('+JSON.stringify(w)+')\'>'+
+    '<div style="font-size:12px;color:var(--muted);margin-bottom:4px">'+new Date(w.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+'</div>'+
+    '<div style="font-weight:600;font-size:15px;margin-bottom:4px">'+w.planName+'</div>'+
+    '<div style="font-size:13px;color:var(--muted)">'+w.exercises.map(e=>e.name).join(' · ')+'</div></div>';});}
+  el.innerHTML=html;
+}
+async function renderStats(){
+  const workouts=await dbGetAll('workouts');const el=document.getElementById('stats-content');
+  if(!workouts.length){el.innerHTML='<div class="empty-state"><div class="icon">📊</div><p>Noch keine Daten.</p></div>';return;}
+  const now=new Date();const ws=new Date(now);ws.setDate(now.getDate()-now.getDay());
+  const thisWeek=workouts.filter(w=>new Date(w.date)>=ws).length;
+  const allEx=workouts.flatMap(w=>w.exercises);
+  const totalVol=allEx.reduce((s,e)=>s+parseFloat(e.weight||0)*parseFloat(e.reps||0),0);
+  const bestMap={};allEx.forEach(e=>{if(!bestMap[e.name]||parseFloat(e.weight)>parseFloat(bestMap[e.name]))bestMap[e.name]=parseFloat(e.weight)||0;});
+  let html='<div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:16px">Auswertungen</div>'+
+    '<div class="stats-grid"><div class="stat-card"><div class="stat-num">'+workouts.length+'</div><div class="stat-label">Trainings</div></div>'+
+    '<div class="stat-card"><div class="stat-num">'+thisWeek+'</div><div class="stat-label">Diese Woche</div></div>'+
+    '<div class="stat-card"><div class="stat-num">'+Math.round(totalVol)+'</div><div class="stat-label">Volumen (kg)</div></div>'+
+    '<div class="stat-card"><div class="stat-num">'+Object.keys(bestMap).length+'</div><div class="stat-label">Übungen</div></div></div>';
+  if(Object.keys(bestMap).length){html+='<div class="card"><div class="card-title">🏆 Bestleistungen</div>';Object.entries(bestMap).sort((a,b)=>b[1]-a[1]).forEach(([name,w])=>{html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:14px">'+name+'</span><span style="font-family:\'Bebas Neue\',sans-serif;font-size:20px;color:var(--accent)">'+w+' kg</span></div>';});html+='</div>';}
+  html+='<div class="card"><div class="card-title">📅 Verlauf</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px">Tippe für Details →</div>';
+  workouts.slice(-20).reverse().forEach(w=>{const vol=w.exercises.reduce((s,e)=>s+parseFloat(e.weight||0)*parseFloat(e.reps||0),0);const color=wColor(w.planName);html+='<div class="verlauf-row" onclick=\'openSlide('+JSON.stringify(w)+')\'>'+
+    '<div style="display:flex;align-items:center;gap:10px"><div style="width:4px;height:36px;border-radius:99px;background:'+color+';flex-shrink:0"></div>'+
+    '<div><div style="font-weight:600;font-size:14px">'+w.planName+'</div><div style="font-size:11px;color:var(--muted)">'+new Date(w.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+'</div></div></div>'+
+    '<div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><div style="font-size:13px;color:'+color+';font-weight:600">'+Math.round(vol)+' kg</div><div style="font-size:11px;color:var(--muted)">'+w.exercises.length+' Übungen</div></div><div style="color:var(--muted);font-size:14px">›</div></div></div>';});
+  html+='</div>';el.innerHTML=html;
+}
+async function renderErfolge(){
+  const workouts=await dbGetAll('workouts');const el=document.getElementById('erfolge-content');
+  const total=workouts.length;const allEx=workouts.flatMap(w=>w.exercises);
+  const totalVol=allEx.reduce((s,e)=>s+parseFloat(e.weight||0)*parseFloat(e.reps||0),0);
+  const streak=calcStreak(workouts);const bestMap={};allEx.forEach(e=>{if(!bestMap[e.name]||parseFloat(e.weight)>parseFloat(bestMap[e.name]))bestMap[e.name]=parseFloat(e.weight)||0;});
+  const now=new Date();const weekAgo=new Date(now);weekAgo.setDate(now.getDate()-7);
+  const prevWeekStart=new Date(weekAgo);prevWeekStart.setDate(weekAgo.getDate()-7);
+  const thisWeekW=workouts.filter(w=>new Date(w.date)>=weekAgo);
+  const lastWeekW=workouts.filter(w=>{const d=new Date(w.date);return d>=prevWeekStart&&d<weekAgo;});
+  const thisMap={},lastMap={};
+  thisWeekW.flatMap(w=>w.exercises).forEach(e=>{if(!thisMap[e.name])thisMap[e.name]={w:0,r:0};thisMap[e.name].w=Math.max(thisMap[e.name].w,parseFloat(e.weight||0));thisMap[e.name].r=Math.max(thisMap[e.name].r,parseFloat(e.reps||0));});
+  lastWeekW.flatMap(w=>w.exercises).forEach(e=>{if(!lastMap[e.name])lastMap[e.name]={w:0,r:0};lastMap[e.name].w=Math.max(lastMap[e.name].w,parseFloat(e.weight||0));lastMap[e.name].r=Math.max(lastMap[e.name].r,parseFloat(e.reps||0));});
+  const progressed=Object.entries(thisMap).filter(([name,cur])=>{const last=lastMap[name];return last&&(cur.w>last.w||cur.r>last.r);});
+  let html='<div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:4px">Erfolge</div><div style="font-size:13px;color:var(--muted);margin-bottom:20px">Deine Fortschritte auf einen Blick</div>';
+  if(!total){html+='<div class="empty-state"><div class="icon">🏆</div><p>Starte dein erstes Training!</p></div>';el.innerHTML=html;return;}
+  html+='<div class="card" style="border-color:var(--green);background:linear-gradient(135deg,#181818,#001a0d)"><div class="card-title" style="color:var(--green)">📈 Progression vs. letzte Woche</div>';
+  if(progressed.length){progressed.forEach(([name,cur])=>{const last=lastMap[name];const wD=cur.w-last.w,rD=cur.r-last.r;html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:14px;font-weight:600">'+name+'</span><div style="display:flex;gap:6px">'+(wD>0?'<span class="prog-badge prog-up">+'+wD+' kg</span>':'')+(rD>0?'<span class="prog-badge prog-up">+'+rD+' Wdh.</span>':'')+'</div></div>';});}
+  else{html+='<div style="font-size:13px;color:var(--muted)">Trainiere diese und letzte Woche – dann siehst du hier deinen Vergleich.</div>';}
+  html+='</div>';
+  const sc=streak>=14?'gold':streak>=7?'green':'accent';
+  html+='<div class="erf-card '+sc+'"><div class="erf-badge" style="background:var(--accent);color:#000">STREAK</div><div class="erf-icon">'+(streak>=14?'🔥':streak>=7?'⚡':'💪')+'</div><div class="erf-title">'+streak+' Tag'+(streak!==1?'e':'')+' in Folge</div><div class="erf-desc">'+(streak>=14?'Unaufhaltbar!':streak>=7?'Eine ganze Woche!':streak>=3?'3 Tage dabei!':'Starte deine Serie!')+'</div></div>';
+  const milestones=[{icon:'🎯',title:'Erster Schritt',desc:'Erstes Training abgeschlossen',done:total>=1,cls:'accent'},{icon:'💥',title:'5 Trainings',desc:'5 Einheiten – du machst Ernst!',done:total>=5,cls:'accent'},{icon:'🏅',title:'10 Trainings',desc:'Zweistellig – Respekt!',done:total>=10,cls:'accent'},{icon:'🥇',title:'25 Trainings',desc:'25 Sessions – Dedication!',done:total>=25,cls:'gold'},{icon:'🏆',title:'50 Trainings',desc:'Halbe Hundert – Legende!',done:total>=50,cls:'gold'},{icon:'⚡',title:'Vol. 10.000 kg',desc:'10 Tonnen bewegt!',done:totalVol>=10000,cls:'green'},{icon:'🔥',title:'3er Streak',desc:'3 Tage in Folge',done:streak>=3,cls:'green'},{icon:'⚡',title:'7er Streak',desc:'7 Tage – eine ganze Woche!',done:streak>=7,cls:'gold'}];
+  html+='<div class="section-label">Meilensteine</div>';
+  milestones.filter(m=>m.done).forEach(m=>{html+='<div class="erf-card '+m.cls+'"><div class="erf-badge" style="background:var(--accent);color:#000">✓</div><div class="erf-icon">'+m.icon+'</div><div class="erf-title">'+m.title+'</div><div class="erf-desc">'+m.desc+'</div></div>';});
+  const locked=milestones.filter(m=>!m.done);
+  if(locked.length){html+='<div class="section-label">Noch nicht freigeschaltet</div>';locked.forEach(m=>{html+='<div class="erf-card locked"><div class="erf-badge" style="background:var(--border);color:var(--muted)">GESPERRT</div><div class="erf-icon">'+m.icon+'</div><div class="erf-title">'+m.title+'</div><div class="erf-desc">'+m.desc+'</div></div>';});}
+  if(Object.keys(bestMap).length){html+='<div class="section-label">Persönliche Bestleistungen</div><div class="card">';Object.entries(bestMap).sort((a,b)=>b[1]-a[1]).forEach(([name,w])=>{html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:600;font-size:14px">'+name+'</div><div style="font-size:11px;color:var(--muted)">Persönlicher Rekord</div></div><div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;color:var(--accent)">'+w+' kg</div></div>';});html+='</div>';}
+  html+='<div class="section-label">Deine Zahlen</div><div class="stats-grid"><div class="stat-card"><div class="stat-num">'+total+'</div><div class="stat-label">Trainings</div></div><div class="stat-card"><div class="stat-num">'+streak+'</div><div class="stat-label">Streak 🔥</div></div><div class="stat-card"><div class="stat-num">'+Math.round(totalVol/100)/10+'t</div><div class="stat-label">Gesamtvolumen</div></div><div class="stat-card"><div class="stat-num">'+Object.keys(bestMap).length+'</div><div class="stat-label">Übungen</div></div></div>';
+  el.innerHTML=html;
+}
+
+// ===================== INIT =====================
+openDB().then(async()=>{
+  document.getElementById('topDate').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const seeded=await dbGetMeta('benlog3_seeded');
+  if(!seeded){for(const sp of STARTERS)await dbAdd('plans',sp);await dbSetMeta('benlog3_seeded',true);}
+  await renderHome();await renderPlans();await renderStats();
+}).catch(err=>{
+  console.error(err);
+  document.getElementById('home-content').innerHTML='<div class="empty-state"><div class="icon">⚠️</div><p>Fehler beim Laden. Seite neu laden.</p></div>';
+});
+</script>
+</body>
+</html>
